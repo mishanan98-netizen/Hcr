@@ -1,0 +1,30 @@
+name: Build PSP EBOOT
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Build with PSPDEV
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            pspdev/pspdev:latest \
+            sh -lc 'if [ -d HillClimb_PSP ]; then cd HillClimb_PSP; fi; make clean || true; make'
+
+      - name: Upload EBOOT.PBP
+        uses: actions/upload-artifact@v4
+        with:
+          name: HillClimb-PSP-EBOOT
+          path: |
+            EBOOT.PBP
+            HillClimb_PSP/EBOOT.PBP
+          if-no-files-found: error
